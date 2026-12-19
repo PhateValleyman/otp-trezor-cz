@@ -4,7 +4,7 @@
   "name": "OTP Trezor – Aegis a cotp",
   "short_name": "OTP Trezor",
   "description": "Český správce OTP záloh Aegis a cotp s ruční šifrovanou synchronizací do soukromého GitHub repozitáře.",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "minimum_chrome_version": "111",
   "action": {
     "default_title": "OTP Trezor",
@@ -21,6 +21,11 @@
     "128": "icons/otp-128.png"
   },
   "options_page": "options.html",
-  "permissions": ["storage", "clipboardWrite"],
-  "host_permissions": ["https://api.github.com/*"]
+  "permissions": ["storage", "clipboardWrite", "scripting"],
+  "host_permissions": ["https://api.github.com/*"],
+  "optional_host_permissions": ["https://*/*"],
+  "background": {
+    "service_worker": "service-worker.js",
+    "type": "module"
+  }
 }

@@ -173,6 +173,26 @@ input[type="password"] { width: 100%; padding: 10px 11px; font-size: 12px; }
   .drive-sync-actions { grid-template-columns: 1fr; }
 }
 
+.provider-sites-panel { padding: 14px 18px; margin-bottom: 14px; }
+.provider-sites-panel h2 { margin: 3px 0 6px; font-size: 14px; }
+.provider-sites-intro { margin: 6px 0 10px; color: var(--muted); font-size: 12px; }
+.provider-site-form { display: grid; grid-template-columns: 1fr 1fr; align-items: end; gap: 0 12px; }
+.provider-site-form .edit-field { margin: 7px 0; }
+.provider-site-form .edit-field span { color: var(--muted); font-weight: 400; }
+.provider-site-form .edit-field input, .provider-site-form .edit-field select { width: 100%; padding: 9px 10px; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 8px; font-size: 12px; }
+.provider-site-form .primary-button { grid-column: 1 / -1; margin: 4px 0 0; }
+.provider-sites-list { display: grid; gap: 7px; margin-top: 8px; }
+.provider-site-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 9px 10px; border: 1px solid var(--line); border-radius: 9px; }
+.provider-site-details { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.provider-site-details strong, .provider-site-details span { overflow-wrap: anywhere; font-size: 11px; }
+.provider-site-details small { color: var(--muted); font-size: 10px; }
+.provider-sites-empty { margin: 0; padding: 9px 0 2px; color: var(--muted); font-size: 11px; }
+.provider-sites-panel .small-muted { margin: 9px 0 3px; color: var(--muted); font-size: 10px; }
+@media (max-width: 560px) {
+  .provider-site-form { grid-template-columns: 1fr; }
+  .provider-site-form .primary-button { grid-column: auto; }
+}
+
 .github-sync-panel { padding: 14px 18px; margin-bottom: 14px; }
 .github-sync-panel h2 { margin: 3px 0 6px; font-size: 14px; }
 .github-sync-intro, .github-permission-note { margin: 6px 0 9px; color: var(--muted); font-size: 12px; }

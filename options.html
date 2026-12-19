@@ -43,6 +43,24 @@
       </div>
       <p id="settingsMessage" class="message" role="status" aria-live="polite"></p>
     </section>
+    <section class="panel provider-sites-panel" aria-labelledby="providerSitesTitle">
+      <h2 id="providerSitesTitle">Nabízení OTP na přihlášení</h2>
+      <p class="provider-sites-intro">Přiřaďte účet z odemčeného trezoru ke konkrétnímu HTTPS webu. Rozšíření rozpozná pole pro ověřovací kód a nabídne jeho vyplnění; kód vloží až po vašem kliknutí. Samo formulář neodesílá a po vložení na 1,2 s blokuje standardní událost submit. Přímé volání <code>form.submit()</code> a vlastní síťové akce webu nelze spolehlivě zastavit. Pokud má poskytovatel více účtů, nejdřív nabídne jejich výběr.</p>
+      <div class="provider-site-form">
+        <label class="edit-field" for="providerSiteProvider">Poskytovatel z odemčeného trezoru
+          <select id="providerSiteProvider" required>
+            <option value="">Nejdřív odemkněte trezor</option>
+          </select>
+        </label>
+        <label class="edit-field" for="providerSiteOrigin">HTTPS adresa přihlašovacího webu <span>Uloží se pouze doména/origin, například https://login.example.com.</span>
+          <input id="providerSiteOrigin" type="url" inputmode="url" autocomplete="url" placeholder="https://login.example.com" required>
+        </label>
+        <button id="providerSiteAddButton" class="primary-button" type="button">Přidat web a povolit přístup</button>
+      </div>
+      <p id="providerSitesMessage" class="message" role="status" aria-live="polite"></p>
+      <div id="providerSitesList" class="provider-sites-list" aria-label="Registrované weby"></div>
+      <p class="small-muted">Oprávnění se vyžádá zvlášť pro každý přidaný web. Kódy se vytvářejí místně z odemčeného trezoru a zobrazují se jen pro vyplnění; nejsou odesílány poskytovateli rozšíření.</p>
+    </section>
     <section class="panel github-sync-panel" aria-labelledby="githubSyncTitle">
       <h2 id="githubSyncTitle">Synchronizace přes GitHub</h2>
       <p class="github-sync-intro">Ruční synchronizace heslem šifrované zálohy Aegis v jediném soukromém repozitáři. Pro všechny kopie zálohy použijte stejné heslo trezoru.</p>

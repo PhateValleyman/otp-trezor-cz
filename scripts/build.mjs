@@ -20,6 +20,8 @@ await build({
   entryPoints: {
     "popup": path.join(root, "src/popup.js"),
     "options": path.join(root, "src/options.js"),
+    "service-worker": path.join(root, "src/service-worker.js"),
+    "content-autofill": path.join(root, "src/content-autofill.js"),
   },
   outdir: out,
   bundle: true,

@@ -12,11 +12,13 @@ Neoficiální české rozšíření pro práci s jednorázovými kódy ze záloh
 - Úprava údajů OTP účtu, zobrazení jeho QR kódu a export do heslem šifrovaného Aegis JSON, nešifrovaného Aegis JSON, cotp JSON nebo seznamu `otpauth` URI.
 - Kliknutí na bublinu kódu jej zkopíruje do schránky a zavře popup zpět do okna prohlížeče, které jej otevřelo.
 - Zobrazení TOTP/HOTP/Steam, mOTP a Yandex kódů; vyhledávání účtů; místní posun HOTP čítače.
+- Přiřazení TOTP poskytovatele ke konkrétní HTTPS přihlašovací doméně; rozšíření tam rozpozná pole pro ověřovací kód. Kód vloží až po kliknutí uživatele a při více účtech nabídne výběr. Rozšíření samo formulář neodesílá a po vložení blokuje standardní událost `submit` po dobu 1,2 s; vlastní přímé odeslání nebo jiné chování skriptu webu nelze spolehlivě vyloučit.
 - Nastavení češtiny, motivu, výchozího skrytí kódů a automatického zamykání.
 - Odemčený trezor je dočasně uložen v `chrome.storage.session`. Volitelně lze uložit heslem šifrovanou kopii do místního `chrome.storage.local`; heslo se neukládá a po restartu prohlížeče je nutné trezor znovu odemknout.
 - Ruční synchronizace přes fine-grained GitHub PAT: nahrává se pouze heslem šifrovaný Aegis JSON do jednoho soukromého repozitáře. Veřejné repozitáře rozšíření odmítne.
 - Nastavení a pořadí poskytovatelů jsou v `chrome.storage.local`; pořadí neobsahuje OTP tajemství.
 - Bez analytiky a vzdálených skriptů. Síť se používá pouze při ruční synchronizaci GitHubu.
+- Automatické vyplnění je vypnuté, dokud v nastavení nepřiřadíte konkrétní HTTPS web poskytovateli a nepovolíte přístup jen k jeho doméně. Kódy se generují místně z odemčeného trezoru; tajný klíč se na web neposílá. OTP kód se do pole vloží až po kliknutí a web jej poté může zpracovat podle svého chování.
 
 Pro šifrované Aegis exporty i místní uloženou kopii rozšíření používá heslové sloty Aegis (scrypt `N=32768, r=8, p=1` + AES-256-GCM). Stejným heslem se lokálně šifruje uložený PAT; sůl a nonce jsou pro každý záznam náhodné a autentizovaný kontext brání záměně účelu šifrování. Heslo se po operaci vymaže z formuláře a nikdy se neukládá. Biometrické/Android Keystore sloty bez hesla nejsou podporované. Parametry scryptu při importu jsou omezené na bezpečný rozsah, aby záloha nemohla vyčerpat paměť prohlížeče.
 
@@ -30,6 +32,10 @@ Pro šifrované Aegis exporty i místní uloženou kopii rozšíření použív�
 4. Pro nahrání zadejte heslo trezoru a potvrďte ho. Pro obnovu použijte stejné heslo. Záloha se posílá jen do pevného cíle `PhateValleyman/otp-trezor-vault`.
 
 PAT není uložen v otevřeném textu: trvalé místní úložiště obsahuje pouze šifrovaný záznam a po odemknutí je token v paměťové relaci až do restartu prohlížeče nebo odpojení. Do GitHubu se posílá pouze šifrovaný soubor `otp-trezor-vault.aegis.json`. I šifrovaná záloha v historii je citlivá: použijte silné heslo a počítejte s tím, že starší verze zůstávají v historii repozitáře.
+
+## Nabízení OTP na přihlášení
+
+Odemkněte trezor a v **Nastavení → Nabízení OTP na přihlášení** vyberte poskytovatele a zadejte jeho přihlašovací HTTPS adresu. Přístup se žádá pouze pro zadanou doménu. Po potvrzení se na této stránce objeví výzva, když rozšíření rozpozná pole pro ověřovací kód. Kliknutí na **Vyplnit kód** vloží aktuální časový kód; pokud má poskytovatel více TOTP účtů, nejdřív vyberte správný. Rozšíření samo nevolá odeslání formuláře a po vložení na 1,2 s zachytí a zruší běžnou událost `submit`. Přímé volání `form.submit()` (které tuto událost obchází) ani vlastní síťové akce webu nelze spolehlivě zastavit. HOTP účty se pro tuto funkci nepoužívají.
 
 ## Instalace v Chrome / Chromium
 

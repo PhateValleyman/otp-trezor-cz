@@ -1,6 +1,6 @@
 {
   "name": "otp-trezor-cz",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "private": true,
   "type": "module",
   "description": "České místní rozšíření pro OTP zálohy Aegis a cotp",

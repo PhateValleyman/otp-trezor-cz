@@ -1,5 +1,6 @@
 import { decryptLocalSecret, encryptLocalSecret, importBackup, toAegisEncryptedBackup } from "./core.js";
 import { downloadEncryptedBackup, uploadEncryptedBackup } from "./github-sync.js";
+import { normalizeProviderKey, normalizeProviderOrigin, normalizeProviderTitle, PROVIDER_SITES_KEY, sessionIsExpired } from "./autofill-shared.js";
 
 const $ = (selector) => document.querySelector(selector);
 const SETTINGS_KEY = "otpTrezorSettings";
@@ -11,6 +12,8 @@ const REPOSITORY = Object.freeze({ owner: "PhateValleyman", repo: "otp-trezor-va
 const DEFAULT_SETTINGS = { theme: "system", autoLockMinutes: 5, hideCodes: false };
 let settings = { ...DEFAULT_SETTINGS };
 let hasEncryptedGithubPat = false;
+let providerSites = [];
+let providerGroups = [];
 
 function applyTheme() {
   document.documentElement.dataset.theme = settings.theme;
@@ -55,6 +58,127 @@ async function loadSettings() {
   $("#hideCodes").checked = settings.hideCodes;
   applyTheme();
   await updateGithubAuthState();
+  await loadProviderSites();
+}
+
+async function loadProviderSites() {
+  const [local, sessionResult] = await Promise.all([
+    chrome.storage.local.get(PROVIDER_SITES_KEY),
+    chrome.storage.session.get(SESSION_KEY),
+  ]);
+  providerSites = (Array.isArray(local[PROVIDER_SITES_KEY]) ? local[PROVIDER_SITES_KEY] : [])
+    .filter((site) => {
+      try { return site?.origin === normalizeProviderOrigin(site.origin) && typeof site.providerKey === "string"; }
+      catch { return false; }
+    });
+
+  const session = sessionResult[SESSION_KEY];
+  const tokens = sessionIsExpired(session, settings) ? [] : session.tokens;
+  const groups = new Map();
+  for (const token of tokens) {
+    if (token.type === "hotp") continue;
+    const title = normalizeProviderTitle(token);
+    const key = normalizeProviderKey(title);
+    if (!groups.has(key)) groups.set(key, { key, title });
+  }
+  providerGroups = [...groups.values()].sort((a, b) => a.title.localeCompare(b.title, "cs"));
+
+  const select = $("#providerSiteProvider");
+  select.replaceChildren();
+  const placeholder = document.createElement("option");
+  placeholder.value = "";
+  placeholder.textContent = providerGroups.length ? "Vyberte poskytovatele…" : "Odemkněte trezor s TOTP účty";
+  select.append(placeholder);
+  for (const group of providerGroups) {
+    const option = document.createElement("option");
+    option.value = group.key;
+    option.textContent = group.title;
+    select.append(option);
+  }
+  select.disabled = providerGroups.length === 0;
+  $("#providerSiteAddButton").disabled = providerGroups.length === 0;
+  await renderProviderSites();
+}
+
+async function renderProviderSites() {
+  const list = $("#providerSitesList");
+  list.replaceChildren();
+  if (!providerSites.length) {
+    const empty = document.createElement("p");
+    empty.className = "provider-sites-empty";
+    empty.textContent = "Zatím není přiřazen žádný web.";
+    list.append(empty);
+    return;
+  }
+  for (const site of providerSites) {
+    const row = document.createElement("div");
+    row.className = "provider-site-row";
+    const details = document.createElement("div");
+    details.className = "provider-site-details";
+    const provider = document.createElement("strong");
+    provider.textContent = site.providerTitle || site.providerKey;
+    const origin = document.createElement("span");
+    origin.textContent = site.origin;
+    const permission = document.createElement("small");
+    permission.textContent = await chrome.permissions.contains({ origins: [`${site.origin}/*`] })
+      ? "Přístup povolen"
+      : "Přístup odebrán — přiřaďte web znovu";
+    details.append(provider, origin, permission);
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "small-action-button";
+    remove.textContent = "Odebrat";
+    remove.setAttribute("aria-label", `Odebrat web ${site.origin} pro ${site.providerTitle || site.providerKey}`);
+    remove.addEventListener("click", () => { void removeProviderSite(site); });
+    row.append(details, remove);
+    list.append(row);
+  }
+}
+
+async function addProviderSite() {
+  const providerKey = $("#providerSiteProvider").value;
+  const group = providerGroups.find((item) => item.key === providerKey);
+  if (!group) {
+    setMessage("#providerSitesMessage", "Vyberte poskytovatele z odemčeného trezoru.", true);
+    return;
+  }
+  let origin;
+  try { origin = normalizeProviderOrigin($("#providerSiteOrigin").value); }
+  catch (error) {
+    setMessage("#providerSitesMessage", error instanceof Error ? error.message : "Adresa webu není platná.", true);
+    return;
+  }
+
+  const pattern = `${origin}/*`;
+  let granted = false;
+  try { granted = await chrome.permissions.request({ origins: [pattern] }); }
+  catch {
+    setMessage("#providerSitesMessage", "Přístup k webu nebyl povolen. Zkuste jej přidat znovu.", true);
+    return;
+  }
+  if (!granted) {
+    setMessage("#providerSitesMessage", `Pro rozpoznávání na ${origin} je potřeba povolit přístup k této doméně.`, true);
+    return;
+  }
+
+  const duplicate = providerSites.some((site) => site.origin === origin && site.providerKey === group.key);
+  if (!duplicate) {
+    providerSites = [...providerSites, { providerKey: group.key, providerTitle: group.title, origin }];
+    await chrome.storage.local.set({ [PROVIDER_SITES_KEY]: providerSites });
+  }
+  $("#providerSiteOrigin").value = "";
+  await renderProviderSites();
+  setMessage("#providerSitesMessage", `Web ${origin} je přiřazen k poskytovateli ${group.title}.`);
+}
+
+async function removeProviderSite(site) {
+  providerSites = providerSites.filter((item) => item !== site);
+  await chrome.storage.local.set({ [PROVIDER_SITES_KEY]: providerSites });
+  if (!providerSites.some((item) => item.origin === site.origin)) {
+    await chrome.permissions.remove({ origins: [`${site.origin}/*`] });
+  }
+  await renderProviderSites();
+  setMessage("#providerSitesMessage", `Web ${site.origin} byl odebrán.`);
 }
 
 async function saveSettings() {
@@ -291,6 +415,7 @@ async function replaceFromGithub() {
 
 $("#saveButton").addEventListener("click", () => { void saveSettings(); });
 $("#clearButton").addEventListener("click", () => { void clearVault(); });
+$("#providerSiteAddButton").addEventListener("click", () => { void addProviderSite(); });
 $("#githubPatSaveButton").addEventListener("click", () => { void saveGithubPat(); });
 $("#githubPatUnlockButton").addEventListener("click", () => { void unlockGithubPat(); });
 $("#githubDisconnectButton").addEventListener("click", () => { void disconnectGithub(); });
