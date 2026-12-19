@@ -1,0 +1,26 @@
+{
+  "manifest_version": 3,
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAq/5elJRy9FvWlgsNXD2cT/RGNEgHAd+b5GqgFa55wmGyfRcvHO1J8x2bYRbod6Z7V1xcRfx06Rg2eeCJdb7dY1zJj6cQtBFyrArLyH4jk/GgBOoPlJgsAcSlgrCjNdh1EDRC22qBhvD4KaKTltiuEQuMyl17VaQTlkFLON+YSl7T61s5u61VQ2dA7hRvYUDhuQ2TjsaoJkpHuszxjcNBTg3aK3B+xtclcx4hK2CGVbiP4mX32xvl3ALZmrg+H2FkMS6Lu/ZV6kMJ/TZD5FY5YCBbgwfi/EQEc76U9bmxWplrfcX7/IBq9n8DI/FmJDQ3Hr3OhS7b3GAHOz1aBkJAxwIDAQAB",
+  "name": "OTP Trezor – Aegis a cotp",
+  "short_name": "OTP Trezor",
+  "description": "Český správce OTP záloh Aegis a cotp s ruční šifrovanou synchronizací do soukromého GitHub repozitáře.",
+  "version": "0.5.0",
+  "minimum_chrome_version": "111",
+  "action": {
+    "default_title": "OTP Trezor",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/otp-16.png",
+      "48": "icons/otp-48.png",
+      "128": "icons/otp-128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/otp-16.png",
+    "48": "icons/otp-48.png",
+    "128": "icons/otp-128.png"
+  },
+  "options_page": "options.html",
+  "permissions": ["storage", "clipboardWrite"],
+  "host_permissions": ["https://api.github.com/*"]
+}

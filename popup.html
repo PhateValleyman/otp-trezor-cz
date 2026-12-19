@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OTP Trezor</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="popup">
+  <main class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">OTP</span>
+        <div><h1>OTP Trezor</h1><p>Aegis · cotp · místně</p></div>
+      </div>
+      <button id="settingsButton" class="icon-button" type="button" aria-label="Otevřít nastavení" title="Nastavení">⚙</button>
+    </header>
+
+    <section id="gate" class="panel gate-panel">
+      <p class="intro">Otevřete zálohu Aegis nebo cotp. Heslo i tajné klíče zůstávají v tomto prohlížeči.</p>
+      <label id="dropZone" class="drop-zone" for="backupFile" tabindex="0">
+        <span class="drop-icon" aria-hidden="true">＋</span>
+        <strong id="fileLabel">Vyberte nebo sem přetáhněte JSON zálohu</strong>
+        <small>Šifrovanou i nešifrovanou zálohu Aegis, cotp JSON nebo seznam otpauth</small>
+      </label>
+      <input id="backupFile" type="file" accept=".json,.cotp,application/json,text/plain" hidden>
+      <details class="paste-details">
+        <summary>Vložit JSON místo souboru</summary>
+        <textarea id="backupText" rows="4" spellcheck="false" placeholder="Vložte obsah zálohy JSON"></textarea>
+      </details>
+      <label class="field-label" for="password">Heslo <span>(pro šifrovanou Aegis zálohu nebo uložený trezor)</span></label>
+      <input id="password" type="password" autocomplete="current-password" placeholder="Zadejte heslo">
+      <button id="openButton" class="primary-button" type="button">Načíst zálohu</button>
+      <div id="rememberedVaultPanel" class="remembered-vault hidden">
+        <p>Na tomto zařízení je uložená šifrovaná kopie trezoru.</p>
+        <button id="unlockSavedButton" class="small-action-button" type="button">Odemknout uloženou kopii</button>
+        <button id="forgetSavedButton" class="text-button" type="button">Odstranit uloženou kopii</button>
+      </div>
+      <p id="message" class="message" role="status" aria-live="polite"></p>
+      <p class="privacy-note">Import, výpočty a export probíhají místně. GitHub se použije jen při ručně spuštěné synchronizaci v nastavení.</p>
+    </section>
+
+    <section id="vault" class="vault hidden" aria-label="OTP účty">
+      <div class="vault-toolbar">
+        <div><p id="vaultStatus" class="vault-status"></p><p id="vaultNotice" class="vault-notice"></p></div>
+        <div class="vault-toolbar-actions">
+          <button id="rememberVaultButton" class="text-button" type="button">Uchovat</button>
+          <button id="lockButton" class="text-button" type="button">Zamknout</button>
+        </div>
+      </div>
+      <label class="search-box">
+        <span aria-hidden="true">⌕</span>
+        <input id="search" type="search" placeholder="Hledat službu nebo účet" autocomplete="off">
+        <span id="count" class="count"></span>
+      </label>
+      <div class="vault-utilities">
+        <label class="export-select" for="exportFormat">
+          <span>Export</span>
+          <select id="exportFormat">
+            <option value="aegis">Aegis JSON · bez hesla</option>
+            <option value="aegis-encrypted">Aegis JSON · s heslem</option>
+            <option value="cotp">cotp JSON</option>
+            <option value="otpauth">otpauth URI</option>
+          </select>
+        </label>
+        <button id="exportButton" class="small-action-button" type="button">Stáhnout</button>
+      </div>
+      <div id="exportPasswordFields" class="export-password-fields hidden">
+        <label for="exportPassword">Heslo Aegis exportu (min. 8 znaků)</label>
+        <input id="exportPassword" type="password" autocomplete="new-password" minlength="8">
+        <label for="exportPasswordConfirm">Potvrdit heslo</label>
+        <input id="exportPasswordConfirm" type="password" autocomplete="new-password" minlength="8">
+      </div>
+      <p id="exportWarning" class="export-warning">Soubor nebude šifrovaný a obsahuje tajné klíče. cotp a otpauth exporty zůstávají nešifrované.</p>
+      <div id="tokenList" class="token-list" role="list"></div>
+      <div id="emptyState" class="empty-state hidden">Žádný účet neodpovídá hledání.</div>
+      <footer class="vault-footer"><span>Výpočty OTP probíhají místně</span><button id="lockFooter" type="button">Zamknout trezor</button></footer>
+    </section>
+
+    <dialog id="editDialog" class="app-dialog">
+      <form id="editForm" class="dialog-form">
+        <header class="dialog-header"><h2>Upravit OTP účet</h2><button id="editClose" class="icon-button" type="button" aria-label="Zavřít">×</button></header>
+        <label class="edit-field">Vydavatel<input id="editIssuer" type="text" autocomplete="off"></label>
+        <label class="edit-field">Název účtu<input id="editLabel" type="text" autocomplete="off"></label>
+        <label class="edit-field">Typ OTP<select id="editType"><option value="totp">TOTP</option><option value="hotp">HOTP</option><option value="steam">Steam</option><option value="motp">mOTP</option><option value="yandex">Yandex</option></select></label>
+        <label class="edit-field">Tajný klíč<input id="editSecret" type="password" autocomplete="off" spellcheck="false" required></label>
+        <label class="edit-field">Algoritmus<select id="editAlgorithm"><option>SHA1</option><option>SHA256</option><option>SHA512</option><option>MD5</option></select></label>
+        <label class="edit-field">Počet znaků<input id="editDigits" type="number" min="1" max="10" step="1" required></label>
+        <label class="edit-field">Interval v sekundách<input id="editPeriod" type="number" min="1" max="86400" step="1" required></label>
+        <label id="counterField" class="edit-field">Čítač HOTP<input id="editCounter" type="number" min="0" step="1" required></label>
+        <label id="pinField" class="edit-field">PIN pro mOTP/Yandex<input id="editPin" type="password" autocomplete="off"></label>
+        <p id="editError" class="dialog-error" role="alert"></p>
+        <div class="dialog-actions"><button id="editCancel" class="text-button" type="button">Zrušit</button><button class="primary-button" type="submit">Uložit změny</button></div>
+      </form>
+    </dialog>
+
+    <dialog id="qrDialog" class="app-dialog qr-dialog">
+      <div class="dialog-form">
+        <header class="dialog-header"><h2 id="qrTitle">QR kód účtu</h2><button id="qrClose" class="icon-button" type="button" aria-label="Zavřít">×</button></header>
+        <p class="qr-warning">QR kód obsahuje tajný klíč. Zobrazujte jej jen na důvěryhodné obrazovce.</p>
+        <canvas id="qrCanvas" aria-label="QR kód pro OTP účet"></canvas>
+        <p id="qrError" class="dialog-error" role="alert"></p>
+      </div>
+    </dialog>
+
+    <dialog id="rememberDialog" class="app-dialog">
+      <form id="rememberForm" class="dialog-form">
+        <header class="dialog-header"><h2>Uchovat trezor zašifrovaně</h2><button id="rememberClose" class="icon-button" type="button" aria-label="Zavřít">×</button></header>
+        <p class="remember-copy">Na tomto zařízení se uloží šifrovaná kopie Aegis. Heslo se neukládá; po restartu prohlížeče bude potřeba k odemčení.</p>
+        <label class="edit-field">Heslo (min. 8 znaků)<input id="rememberPassword" type="password" autocomplete="new-password" minlength="8" required></label>
+        <label class="edit-field">Potvrdit heslo<input id="rememberPasswordConfirm" type="password" autocomplete="new-password" minlength="8" required></label>
+        <p id="rememberError" class="dialog-error" role="alert"></p>
+        <div class="dialog-actions"><button id="rememberCancel" class="text-button" type="button">Zrušit</button><button id="rememberSave" class="primary-button" type="submit">Uložit šifrovaně</button></div>
+      </form>
+    </dialog>
+  </main>
+  <script src="popup.js" defer></script>
+</body>
+</html>

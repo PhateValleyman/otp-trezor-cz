@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nastavení · OTP Trezor</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="settings-page">
+  <main class="settings-shell">
+    <header class="topbar settings-header">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">OTP</span>
+        <div><h1>Nastavení</h1><p>OTP Trezor</p></div>
+      </div>
+      <button id="backButton" class="text-button" type="button">Zpět k OTP</button>
+    </header>
+    <section class="panel settings-panel">
+      <label class="setting-row" for="theme">
+        <span><strong>Vzhled</strong><small>Světlý, tmavý nebo podle systému</small></span>
+        <select id="theme">
+          <option value="system">Podle systému</option>
+          <option value="light">Světlý</option>
+          <option value="dark">Tmavý</option>
+        </select>
+      </label>
+      <label class="setting-row" for="autoLock">
+        <span><strong>Automatické zamknutí</strong><small>Po nečinnosti se trezor uzamkne</small></span>
+        <select id="autoLock">
+          <option value="1">Po 1 minutě</option>
+          <option value="5">Po 5 minutách</option>
+          <option value="15">Po 15 minutách</option>
+          <option value="0">Jen ručně / při zavření prohlížeče</option>
+        </select>
+      </label>
+      <label class="setting-row setting-toggle" for="hideCodes">
+        <span><strong>Ve výchozím stavu skrývat kódy</strong><small>Každý kód lze zobrazit klepnutím</small></span>
+        <input id="hideCodes" type="checkbox">
+      </label>
+      <div class="settings-actions">
+        <button id="saveButton" class="primary-button" type="button">Uložit nastavení</button>
+        <button id="clearButton" class="danger-button" type="button">Zamknout a vymazat odemčený trezor</button>
+      </div>
+      <p id="settingsMessage" class="message" role="status" aria-live="polite"></p>
+    </section>
+    <section class="panel github-sync-panel" aria-labelledby="githubSyncTitle">
+      <h2 id="githubSyncTitle">Synchronizace přes GitHub</h2>
+      <p class="github-sync-intro">Ruční synchronizace heslem šifrované zálohy Aegis v jediném soukromém repozitáři. Pro všechny kopie zálohy použijte stejné heslo trezoru.</p>
+      <div class="github-permission-note">
+        <strong>Pevný cíl:</strong> <code>PhateValleyman/otp-trezor-vault</code>.<br>
+        V GitHubu vytvořte <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noreferrer">fine-grained personal access token</a>:
+        Resource owner <code>PhateValleyman</code> → <strong>Only select repositories</strong> → pouze <code>otp-trezor-vault</code> → Repository permissions: <strong>Contents: Read and write</strong>. Oprávnění Metadata je GitHubem přidáno jako read-only.
+      </div>
+      <label class="edit-field" for="githubPatInput">Fine-grained GitHub PAT <span>Zadejte jej pouze zde; pole se po uložení vymaže.</span>
+        <input id="githubPatInput" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…">
+      </label>
+      <label class="edit-field" for="githubPassword">Heslo trezoru <span>Použije se pro místní šifrování PAT i pro šifrování/obnovu zálohy Aegis. Rozšíření ho neukládá.</span>
+        <input id="githubPassword" type="password" minlength="8" autocomplete="current-password">
+      </label>
+      <div class="github-sync-actions">
+        <button id="githubPatSaveButton" class="primary-button" type="button">Uložit PAT šifrovaně a odemknout</button>
+        <button id="githubPatUnlockButton" class="small-action-button" type="button">Odemknout uložený PAT</button>
+      </div>
+      <div class="github-sync-actions">
+        <button id="githubDisconnectButton" class="small-action-button" type="button">Odpojit relaci</button>
+        <button id="githubForgetButton" class="small-action-button" type="button">Zapomenout uložený PAT</button>
+      </div>
+      <p id="githubAuthMessage" class="message" role="status" aria-live="polite"></p>
+      <label class="edit-field" for="githubPasswordConfirm">Potvrzení hesla při nahrávání
+        <input id="githubPasswordConfirm" type="password" minlength="8" autocomplete="new-password">
+      </label>
+      <div class="github-sync-actions">
+        <button id="githubUploadButton" class="primary-button" type="button">Nahrát aktuální trezor</button>
+        <button id="githubDownloadButton" class="small-action-button" type="button">Nahradit trezor kopií z GitHubu</button>
+      </div>
+      <p id="githubSyncMessage" class="message" role="status" aria-live="polite"></p>
+      <p class="small-muted">PAT je v místním úložišti pouze šifrovaný heslem trezoru; po jeho odemknutí zůstává plaintext jen v paměťové relaci prohlížeče. Po restartu prohlížeče zadejte heslo znovu. Token zadává a autorizuje vlastník; rozšíření samo žádný token nevytváří ani neověřuje. Každé nahrání vytvoří Git commit a starší šifrované verze zůstávají v historii. Obnovení nahradí odemčený místní trezor; položky se neslučují.</p>
+    </section>
+    <section class="panel about-panel">
+      <h2>Soukromí</h2>
+      <p>Zálohy se zpracovávají v rozšíření. Odemčené OTP klíče a dočasně odemčený PAT jsou uloženy pouze v paměťovém úložišti relace prohlížeče. Zamknutím trezoru se odstraní OTP klíče; restart prohlížeče odstraní také relaci PAT.</p>
+      <p>Nastavení neobsahuje OAuth Client ID ani PAT. V <code>chrome.storage.local</code> je PAT uložen pouze jako šifrovaný záznam; plaintext se používá při zadání a po odemknutí jen v paměti relace.</p>
+      <p class="small-muted">Neoficiální nástroj pro práci se zálohami Aegis a cotp.</p>
+    </section>
+  </main>
+  <script src="options.js" defer></script>
+</body>
+</html>

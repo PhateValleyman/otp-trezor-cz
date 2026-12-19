@@ -1,0 +1,1 @@
+Automatické testy jsou v projektu spouštěné příkazem `npm test`.
